@@ -90,7 +90,8 @@ cla_init_signatures() {
 }
 
 # Orchestrates the full workflow. The only function with side effects.
-# Required env: REPO, PR_NUMBER, EVENT_NAME, ALLOWLIST, CLA_URL, SIGN_PHRASE.
+# Required env: REPO, BASE_BRANCH, PR_NUMBER, EVENT_NAME, ALLOWLIST, CLA_URL,
+# SIGN_PHRASE.
 # Required env when EVENT_NAME=issue_comment: COMMENT_USER_LOGIN, COMMENT_USER_ID.
 cla_main() {
   local signatures="signatures/version1/cla.json"
@@ -112,9 +113,9 @@ cla_main() {
       git add "$signatures"
       git commit -m "Record CLA signature for @${COMMENT_USER_LOGIN} (PR #${PR_NUMBER})"
       # Push uses the App installation token set by the workflow (see cla.yml).
-      # The App must be on the main-branch ruleset's bypass list for this to
+      # The App must be on the default-branch ruleset's bypass list for this to
       # succeed under any required-status-checks rule.
-      git push origin main
+      git push origin "HEAD:${BASE_BRANCH:?BASE_BRANCH is required}"
     fi
   fi
 
